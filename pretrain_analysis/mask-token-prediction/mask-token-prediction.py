@@ -10,9 +10,14 @@ import sys
 from pathlib import Path
 
 
+LINGO_MLM_MODELS = {'RandomWeight', 'ModelM', 'ModelH'}
+
+
 # Objective, tokenization, number of native DNA output IDs (including native N).
 MODELS = {
     'RandomWeight': ('MLM', '1mer', 5),
+    'ModelM': ('MLM', '1mer', 5),
+    'ModelH': ('MLM', '1mer', 5),
     'HyenaDNA': ('CLM', '1mer', 5),
     'Caduceus': ('MLM', '1mer', 5),
     'DNABERT3mer': ('MLM', '3mer', 64),
@@ -32,14 +37,15 @@ def load_model(args):
     checkpoint = args.checkpoint.resolve()
     if args.code_path:
         sys.path.insert(0, str(args.code_path.resolve()))
-    if args.model == 'RandomWeight':
+    if args.model in LINGO_MLM_MODELS:
         if not args.device.startswith('cuda'):
-            raise ValueError('RandomWeight uses the original CUDA FlashAttention implementation')
+            raise ValueError(f'{args.model} uses the original CUDA FlashAttention implementation')
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'pretrain_gLM'))
         from BERT.model import BaselineBERT
         from BERT.data import DNATokenizer
         model = BaselineBERT(16, 16, 64, 12, eval_mode=False)
         state = torch.load(checkpoint, map_location='cpu', weights_only=True)['model_state_dict']
+        state = {key.removeprefix('module.'): value for key, value in state.items()}
         if not torch.equal(state['embedding.token_embedding.weight'], state['word_classifier.weight']):
             raise ValueError('Inconsistent shared embedding/output weights')
         model.load_state_dict(state, strict=True)
@@ -102,7 +108,7 @@ def encode_sequence(sequence, tokenizer, name):
     objective, tokenization, _ = MODELS[name]
     if tokenization == '6mer':
         sequence = sequence[:len(sequence) // 6 * 6]  # 200 bp -> 198 bp.
-    if name == 'RandomWeight':
+    if name in LINGO_MLM_MODELS:
         native = tokenizer(sequence)
         ids = native[1:-1]
     elif name == 'LucaOne':
@@ -135,7 +141,7 @@ def encode_sequence(sequence, tokenizer, name):
         if name == 'OmniNA' and full != tokenizer(sequence, add_special_tokens=True)['input_ids']:
             raise ValueError('OmniNA native BOS layout mismatch')
         return ids, offsets, full, positions, None
-    if name == 'RandomWeight':
+    if name in LINGO_MLM_MODELS:
         full, positions, mask = native, list(range(1, len(ids)+1)), tokenizer.token2id['[MASK]']
     elif name == 'LucaOne':
         full = [tokenizer.cls_idx, *ids, tokenizer.eos_idx]
@@ -161,7 +167,7 @@ def encode_sequence(sequence, tokenizer, name):
 def forward_logits(model, input_ids, name):
     import torch
 
-    if name == 'RandomWeight':
+    if name in LINGO_MLM_MODELS:
         positions = torch.arange(input_ids.shape[1], device=input_ids.device).expand_as(input_ids)
         with torch.autocast('cuda', dtype=torch.bfloat16):
             return model(input_ids, masked_pos=positions)
@@ -263,7 +269,7 @@ def main():
     from tqdm import tqdm
     torch.set_num_threads(min(4, torch.get_num_threads()))
     model, tokenizer = load_model(args)
-    if args.model == 'RandomWeight':
+    if args.model in LINGO_MLM_MODELS:
         dna_ids = [tokenizer.token2id[base] for base in 'ACGTN']
     elif args.model == 'LucaOne':
         from algorithms.utils import gene_seq_replace

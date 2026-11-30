@@ -8,9 +8,8 @@ This is a within-model Alu/exon comparison, not a mutual-information estimator o
 
 - **data/paired_sequences.tsv**: the actual sequences, one Alu/exon pair per row.
   Columns: cohort, pair_id, alu_id, exon_id, alu_sequence, exon_sequence.
-- **data/mean_predictions.tsv**: final, already-computed results for all 11 models/controls.
+- **data/mean_predictions.tsv**: final, already-computed results for all 13 models and controls.
   Columns: cohort, pair_id, model, alu_mean_predicted, exon_mean_predicted.
-- **data/provenance.json**: counts, source fingerprints and scoring definition.
 
 There are 1,000 pairs in each cohort and 3,605 unique 200-bp windows in total.
 IDs are chrom:start-end, using 0-based, half-open GRCh38 coordinates.
@@ -43,6 +42,8 @@ This probability is not top-1 accuracy. The uniform reference is 1/len(G), not a
 | Model name for --model | Prediction | Native tokens | DNA output IDs | Target scoring |
 |---|---|---|---:|---|
 | RandomWeight | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
+| ModelM | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
+| ModelH | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
 | HyenaDNA | CLM | 1-mer | 5 | Left context; omit the first token |
 | Caduceus | MLM | 1-mer | 5 | Native DNA + SEP; restore shared weights; mask each target |
 | DNABERT3mer | MLM | Overlapping 3-mer | 64 | Mask every token overlapping the target's nucleotide span |
@@ -61,7 +62,8 @@ The 6-mer models use the first 198 bp of each window and discard the trailing 2 
 No model receives flanking sequence outside the supplied window, no annotation prompt is added,
 and no sequence is reverse-complement averaged.
 
-RandomWeight uses the supplied model_init_666.pt, not newly generated weights.
+RandomWeight (shown as Shared-RW in figures) uses the supplied model_init_666.pt.
+ModelM and ModelH use the same 1-mer scoring with their final pretrained checkpoints.
 It is one Lingo BERT-155M initialization, not an architecture-matched control for every gLM.
 Only DNA **sequence** tokens are retained: NT includes its 4,096 six-mers plus A/T/C/G/N,
 whereas GENERator annotation tokens such as <cds> are excluded.
@@ -99,6 +101,15 @@ NT-2.5B-MS and GENERator by changing the model name and checkpoint directory.
 python mask-token-prediction.py --model RandomWeight \
   --checkpoint models/RandomWeights/model_init_666.pt \
   --output RandomWeight.mean_predictions.tsv --batch-size 32
+
+# Model M (multispecies) and Model H (human-only), final checkpoints.
+python mask-token-prediction.py --model ModelM \
+  --checkpoint models/MS7-4K-8-K1/model_8_711981.pt \
+  --output ModelM.mean_predictions.tsv --batch-size 128
+
+python mask-token-prediction.py --model ModelH \
+  --checkpoint models/human_gLM_20ep_4gpu_mbatch_valid/model_18.pt \
+  --output ModelH.mean_predictions.tsv --batch-size 128
 
 python mask-token-prediction.py --model DeepGENE \
   --checkpoint models/DeepGene/model/pretrain_params_epoch_20 \
