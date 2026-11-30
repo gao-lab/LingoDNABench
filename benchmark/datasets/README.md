@@ -3,6 +3,28 @@
 
 ## Dataset Download
 
+Run the download commands from `benchmark/`. Dataset directories go directly
+under `benchmark/datasets/`. The public URL expects the release directory to
+be extracted on the server under `/pub/LingoDNABench/`, with `datasets/` and
+`BERT-155M-Series/` as direct children. On Luminary, copy the shared release into that
+location from the repository root:
+
+```bash
+assets=/lustre/grp/gglab/share/liangyx_share/LingoDNABench
+cp -a "$assets/datasets/." benchmark/datasets/
+```
+
+From `benchmark/`, if a mirror supplies PPI or EPI only as a tar archive, extract it inside
+`benchmark/datasets/`. Each archive already contains its task directory.
+
+```bash
+for task in PPI EPI; do
+  if [ ! -d "datasets/$task" ]; then
+    tar -xf "datasets/$task.tar" -C datasets
+  fi
+done
+```
+
 All benchmark datasets are hosted at:
 
 ```text
@@ -12,7 +34,7 @@ http://ftp.cbi.pku.edu.cn/pub/LingoDNABench/datasets/
 ### Download with `wget`
 
 ```bash
-wget -r -np -nH --cut-dirs=3 -R "index.html*"  \
+wget -r -np -nH --cut-dirs=2 -R "index.html*"  \
   "http://ftp.cbi.pku.edu.cn/pub/LingoDNABench/datasets/"
 
 ```
@@ -280,18 +302,27 @@ In the benchmark workflow:
   - `dev_data_0-split-xxx.txt`, `dev_data_1-split-xxx.txt`
   - `test_data_0-split-xxx.txt`, `test_data_1-split-xxx.txt`
 
-**Embedding extraction note:** For PPI/EPI tasks, embeddings should be saved in **`.h5`** format (rather than `.npy`) to ensure compatibility with downstream evaluation scripts (e.g., `script/benchmark-PPI_EPI.py`). The embedding extraction script supports `.h5` output and will automatically handle sharded inputs.
+**Embedding extraction note:** For PPI/EPI tasks, embeddings should be saved in **`.h5`** format (rather than `.npy`) to ensure compatibility with downstream evaluation scripts (e.g., `script/benchmark-PPI-PEI.py`). The embedding extraction script supports `.h5` output and will automatically handle sharded inputs.
 
 ### TFBS / DNA accessibility / Histone modification (TFRecord pipeline)
 
 Due to dataset size, embeddings are converted into **TFRecords** for efficient TensorFlow input pipelines.
 
 Typical steps:
-1. Prepare and split sequences into manageable chunks (e.g., **25k sequences per file**).
+1. Prepare and split sequences into the shard sizes below.
 2. Extract embeddings and write TFRecords.
 3. Train via TF pipeline.
 
-Example commands (edit paths to match your local layout):
+Use these values for the shared release BED files. The shard sizes match the
+split counts expected by the three evaluation scripts.
+
+| Dataset directory | BED prefix | Targets | Sequences per shard |
+| --- | --- | ---: | ---: |
+| `TFBS` | `TFBS` | 3572 | 25000 |
+| `DNA_accessibility` | `ACC` | 1770 | 50000 |
+| `HM` | `HM` | 3090 | 50000 |
+
+Run preprocessing from `benchmark/datasets/`:
 
 ```bash
 conda install bioconda::bedtools=2.26.0
@@ -307,7 +338,7 @@ sh script/01_process_basset_data.sh TFBS ./TFBS ./TFBS ../data/GRCh38.primary_as
 python script/02_process_basset_data.py TFBS ./TFBS ./TFBS 3572 25000
 ```
 
-Embedding extraction + TFRecord writing (fill in model variables):
+Run embedding extraction and TFRecord writing from `benchmark/`. For accessibility, set `input_dir=./datasets/DNA_accessibility` and `feature_name=ACC`. The converter uses the evaluator’s `CA_DNase_ATAC` TFRecord prefix.
 
 ```bash
 model_name="nucleotide-transformer-2.5b-multi-species"
@@ -318,28 +349,18 @@ token_len=$((embedding_len / 6 + 1))  # for non-overlapped 6-mer models (adjust 
 
 input_dir="./datasets/TFBS"
 feature_name="TFBS"
-mkdir -p "${input_dir}/${model_name}"
+mkdir -p "${input_dir}/${model_name}/tfrecords"
 output_dir="${input_dir}/${model_name}"
 
-# Train shards
-for idx in {0..57}; do
-  seq_file="${input_dir}/${feature_name}_train_${idx}.seq"
-  python ../get-embeddings.py ../models "${model_type}" "${model_name}" "${seq_file}" "${output_dir}" "${token_len}" "${layer}"
-  python 03_embed2tfr.py "${idx}" train "${feature_name}" "${model_name}" "${layer}" "${input_dir}"
-done
-
-# Valid shards
-for idx in {0..11}; do
-  seq_file="${input_dir}/${feature_name}_valid_${idx}.seq"
-  python ../get-embeddings.py ../models "${model_type}" "${model_name}" "${seq_file}" "${output_dir}" "${token_len}" "${layer}"
-  python 03_embed2tfr.py "${idx}" valid "${feature_name}" "${model_name}" "${layer}" "${input_dir}"
-done
-
-# Test shards
-for idx in {0..14}; do
-  seq_file="${input_dir}/${feature_name}_test_${idx}.seq"
-  python ../get-embeddings.py ../models "${model_type}" "${model_name}" "${seq_file}" "${output_dir}" "${token_len}" "${layer}"
-  python 03_embed2tfr.py "${idx}" test "${feature_name}" "${model_name}" "${layer}" "${input_dir}"
+for split in train valid test; do
+  for seq_file in "${input_dir}/${feature_name}_${split}_"*.seq; do
+    [ -f "$seq_file" ] || { echo "Missing preprocessed $split shards" >&2; exit 1; }
+    idx=${seq_file##*_}
+    idx=${idx%.seq}
+    python get-embeddings.py ./models "$model_type" "$model_name" "$seq_file" "$output_dir" "$token_len" "$layer"
+    python datasets/script/03_embed2tfr.py "$idx" "$split" "$feature_name" "$model_name" "$layer" \
+      "$output_dir" "$input_dir" "$output_dir/tfrecords"
+  done
 done
 ```
 

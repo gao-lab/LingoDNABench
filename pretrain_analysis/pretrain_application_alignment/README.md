@@ -7,11 +7,13 @@ variant effect prediction.
 
 ## Checkpoints and loss
 
-Download [BERT-155M-Series](../../pretrain_gLM/README.md#cehckpoints) and place it
+Download [BERT-155M-Series](../../pretrain_gLM/README.md#checkpoints) and place it
 in this directory:
 
 ```text
 pretrain_application_alignment/BERT-155M-Series/
+├── Shared-RW/
+│   └── model_init_666.pt
 ├── model_H/
 │   ├── model_0.pt ... model_18.pt
 │   └── epoch_metrics.tsv

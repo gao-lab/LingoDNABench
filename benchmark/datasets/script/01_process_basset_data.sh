@@ -8,6 +8,8 @@ ref_genome=$4
 
 
 
-for elem in train valid test; do bedtools getfasta -fi $ref_genome -bed ${output_dir}/${feature_name}_${elem}.bed -name -fo ${output_dir}/${feature_name}_${elem}.fasta; done
-
-
+mkdir -p "$output_dir"
+for elem in train valid test; do
+    bedtools getfasta -fi "$ref_genome" -bed "${data_dir}/${feature_name}_${elem}.bed" \
+        -name -fo "${output_dir}/${feature_name}_${elem}.fasta" || exit
+done

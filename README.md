@@ -20,8 +20,7 @@ Rather than focusing exclusively on downstream leaderboard rankings, this benchm
 The benchmark evaluates a diverse suite of models:
 
 * **Genomic Language Models (gLMs):**  Please refer to the table in `benchmark/README.md` for detailed task information.
-* **Random baselines (using the architecture defined in `pretrain_gLM/BERT`):** 
-  * **RandomWeight:** Models initialized with completely random parameters.
+* **Shared-RW:** The randomly initialized BERT encoder shared across benchmark comparisons.
 * **Architecture-matched random weights (match-RW):** Fixed random encoders for
   ten gLM architectures. Generate weights locally with seed 666 in
   `benchmark/matched-RW/<model-type>/`, then extract embeddings with

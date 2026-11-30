@@ -1,10 +1,11 @@
 
 model_dir=$1
+mkdir -p "$model_dir"
 #DNABERT
 huggingface-cli download --resume-download zhihan1996/DNA_bert_3   --local-dir ${model_dir}/DNA_bert_3
 
 #DNABERT-2
-huggingface-cli download --resume-download zhihan1996/DNABERT-2-117M   --local-dir ${model_dir}/DNABERT-2
+huggingface-cli download --resume-download zhihan1996/DNABERT-2-117M   --local-dir ${model_dir}/DNABERT-2-117M
 
 #Nucleotide-Transformer
 huggingface-cli download --resume-download InstaDeepAI/nucleotide-transformer-2.5b-multi-species   --local-dir ${model_dir}/nucleotide-transformer-2.5b-multi-species
@@ -19,7 +20,7 @@ huggingface-cli download --resume-download LongSafari/hyenadna-large-1m-seqlen-h
 huggingface-cli download --resume-download XLS/OmniNA-220m   --local-dir ${model_dir}/OmniNA-220m
 
 #DeepGene
-git clone https://github.com/wds-seu/DeepGene.git
+git clone https://github.com/wds-seu/DeepGene.git "${model_dir}/DeepGene-main"
 
 #Evo
 huggingface-cli download --resume-download arcinstitute/evo2_7b --local-dir ${model_dir}/evo2_7b
@@ -29,7 +30,7 @@ huggingface-cli download --resume-download arcinstitute/evo2_7b --local-dir ${mo
 huggingface-cli download --resume-download GenerTeam/GENERator-eukaryote-3b-base --local-dir ${model_dir}/GENERator-eukaryote-3b-base
 
 #lucaone
-huggingface-cli download --resume-download LucaGroup/LucaOne-default-step36M --local-dir ${model_dir}/lucaone
+huggingface-cli download --resume-download LucaGroup/LucaOne-default-step36M --local-dir ${model_dir}/LucaOne-default-step36M
 
 #GPN-MSA
 git clone https://github.com/songlab-cal/gpn.git

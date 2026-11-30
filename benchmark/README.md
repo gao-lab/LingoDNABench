@@ -46,10 +46,13 @@ This repository benchmarks multiple genomic language models (gLMs) by **standard
 
 ## 2. Quickstart
 
+Run the examples below from `benchmark/`. Download or copy datasets into
+`./datasets` using the [dataset guide](datasets/README.md#dataset-download).
+
 ### 2.1 Download Models
 
 ```bash
-pip install huggingface-cli==0.36.0
+pip install huggingface_hub==0.36.0
 sh model-download.sh ./models
 ```
 
@@ -63,11 +66,12 @@ Instead, each gLM is evaluated in its own validated environment, following the o
 ### 3.1 bert-series Environment
 
 ```bash
-#download the checkpoints of BERT-Series models
-wget -r -np -nH --cut-dirs=2 -R "index.html*"  \
+# Use the same destination for the public download or the Luminary copy.
+series_parent=../pretrain_analysis/pretrain_application_alignment
+wget -r -np -nH --cut-dirs=2 -R "index.html*" -P "$series_parent" \
   "http://ftp.cbi.pku.edu.cn/pub/LingoDNABench/BERT-155M-Series/"
-
-mv BERT-155M-Series ../pretrain_analysis/pretrain_application_alignment/
+# On Luminary, use this instead of wget:
+# cp -a /lustre/grp/gglab/share/liangyx_share/LingoDNABench/BERT-155M-Series "$series_parent/"
 ```
 
 
@@ -117,6 +121,23 @@ pip install flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp39-cp39-linux_x86
 - Official repo: https://github.com/songlab-cal/gpn
 - Inference: official inference code
 - Notes: MSA-aware objectives; follow authors’ settings
+- **GPN-MSA-RW (zero-shot VEP):** We initialized the released GPN-MSA architecture with seed 666 using `set_seed(666)` and `AutoModelForMaskedLM.from_config` (GPN 0.9.0, PyTorch 2.6.0, Transformers 5.15.0). Scoring uses the real multispecies alignment and the strand-averaged ALT–REF log-probability difference.
+
+  From `benchmark/`, use a local directory containing the released GPN-MSA
+  `config.json`, a GRCh38 VCF of biallelic SNVs, and the extracted GRCh38
+  `89.zarr` alignment. The initialization command reads the configuration
+  and writes a new random checkpoint.
+
+  ```bash
+  python script/gpn-msa-rw.py init --config-dir ./models/gpn-msa-sapiens \
+    --output ./matched-RW/gpn-msa
+  python script/gpn-msa-rw.py score --model ./matched-RW/gpn-msa \
+    --vcf /path/to/variants.vcf --msa /path/to/89.zarr \
+    --output /path/to/gpn-msa-rw.parquet
+  ```
+
+  The generated Parquet contains one score per VCF row in input order,
+  using the original REF and ALT alleles.
 
 #### OmniNA
 - HF: https://huggingface.co/XLS/OmniNA-220m
@@ -136,7 +157,7 @@ pip install flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp39-cp39-linux_x86
 
 #### GENERator
 - Official repo: https://github.com/GenerTeam/GENERator
-- HF: https://huggingface.co/GenerTeam/GENERanno-eukaryote-0.5b-base
+- HF: https://huggingface.co/GenerTeam/GENERator-eukaryote-3b-base
 - Inference: official generative pipeline
 - Notes: generative objective
 
@@ -264,7 +285,7 @@ python script/benchmark-default-applications.py \
 ```
 
 Other tasks use the same downstream commands with `-RW` appended to the model
-name. The BERT-series `RandomWeight` baseline is available separately.
+name. The BERT-series `Shared-RW` baseline is available separately.
 
 ---
 
@@ -306,20 +327,20 @@ python script/benchmark-default-applications.py   "${model_name}" "${data_dir}" 
 ### 5.3 Exon PSI
 
 ```bash
-data_dir="./datasets/Exon_PSI"
+data_dir="./datasets/Exon"
 model_name="nucleotide-transformer-2.5b-multi-species"
 layer=-1
 random_seed=42
 output_dim=56
 regression=True
 
-python script/benchmark-Exon_PSI.py   "${model_name}" "${data_dir}/${model_name}" "${layer}" "${random_seed}" "${output_dim}" "${regression}"
+python script/benchmark-Exon_PSI.py   "${model_name}" "${data_dir}" "${layer}" "${random_seed}" "${output_dim}" "${regression}"
 ```
 
 ### 5.4 Gene Expression
 
 ```bash
-data_dir="./datasets/exp"
+data_dir="./datasets/Bulk-RNA-seq"
 model_name="nucleotide-transformer-2.5b-multi-species"
 layer=-1
 random_seed=42
@@ -333,28 +354,36 @@ python script/benchmark-exp.py   "${model_name}" "${data_dir}" "${layer}" "${ran
 
 ```bash
 model_name="nucleotide-transformer-2.5b-multi-species"
-data_dir="./datasets/PPI_EPI/tB/P-P"
+data_dir="./datasets/PPI/tB"
 layer=-1
 random_seed=42
 output_dim=1
 regression=False
 
-python script/benchmark-PPI-PEI.py   "${model_name}" "${data_dir}/${model_name}" "${layer}" "${random_seed}" "${output_dim}" "${regression}"
+python script/benchmark-PPI-PEI.py   "${model_name}" "${data_dir}" "${layer}" "${random_seed}" "${output_dim}"
 ```
 
 ### 5.6 TFBS / Accessibility / Histone
 
+Pass the token length explicitly as the third positional argument. It must
+match the embedding shape stored in the TFRecords. The NT example uses 86
+token positions for 510 bp.
+Create the task TFRecords first as described in the [dataset guide](datasets/README.md#tfbs--dna-accessibility--histone-modification-tfrecord-pipeline).
+
 ```bash
 model_name="nucleotide-transformer-2.5b-multi-species"
 layer=-1
-embedding_len=510
+sequence_bp=510
+token_len=$((sequence_bp / 6 + 1))
 model_dim=2560
 
 dataset_dir="./datasets/TFBS"
 checkpoint_dir="./datasets/TFBS/checkpoint"
 eval_dir="./datasets/TFBS/eval"
 
-python script/TFBS_510-embedding-all_model.py   "${model_name}" "${layer}" "$((embedding_len/6+1))" "${model_dim}"   "${dataset_dir}" "${checkpoint_dir}" "${eval_dir}"
+mkdir -p "$checkpoint_dir" "$eval_dir"
+python script/TFBS_510-embedding-all_model.py "$model_name" "$layer" "$token_len" \
+  "$model_dim" "$dataset_dir" "$checkpoint_dir" "$eval_dir"
 ```
 
 ### 5.7 Variant Effect Prediction (zero-shot)

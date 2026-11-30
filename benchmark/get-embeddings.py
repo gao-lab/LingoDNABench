@@ -566,8 +566,8 @@ def run_bert_series():
     series_dir = os.path.join(repo_dir, "pretrain_analysis/pretrain_application_alignment/BERT-155M-Series")
     if args.bert_checkpoint:
         model_checkpoint = args.bert_checkpoint
-    elif model_name == "RandomWeight":
-        model_checkpoint = os.path.join(series_dir, "RandomWeights/model_init_666.pt")
+    elif model_name == "Shared-RW":
+        model_checkpoint = os.path.join(series_dir, "Shared-RW/model_init_666.pt")
     elif model_name == "model_M":
         model_checkpoint = os.path.join(series_dir, "model_M/model_8_711981.pt")
     elif model_name == "model_H":
@@ -783,7 +783,7 @@ def run_generator():
 def run_evo2():
     from evo2 import Evo2
     model_path = f"{model_dir}/{model_name}"
-    model = Evo2("evo2_7b", local_path=f"{model_path}.pt").cuda().eval()
+    model = Evo2("evo2_7b", local_path=os.path.join(model_path, "evo2_7b.pt")).cuda().eval()
 
     total = count_sequences(input_seq)
     hidden_size = 4096

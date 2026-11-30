@@ -41,7 +41,7 @@ This probability is not top-1 accuracy. The uniform reference is 1/len(G), not a
 
 | Model name for --model | Prediction | Native tokens | DNA output IDs | Target scoring |
 |---|---|---|---:|---|
-| RandomWeight | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
+| Shared-RW | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
 | ModelM | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
 | ModelH | MLM | 1-mer | 5 | CLS + DNA + EOS; mask each target |
 | HyenaDNA | CLM | 1-mer | 5 | Left context; omit the first token |
@@ -62,7 +62,7 @@ The 6-mer models use the first 198 bp of each window and discard the trailing 2 
 No model receives flanking sequence outside the supplied window, no annotation prompt is added,
 and no sequence is reverse-complement averaged.
 
-RandomWeight (shown as Shared-RW in figures) uses the supplied model_init_666.pt.
+Shared-RW uses the supplied model_init_666.pt.
 ModelM and ModelH use the same 1-mer scoring with their final pretrained checkpoints.
 It is one Lingo BERT-155M initialization, not an architecture-matched control for every gLM.
 Only DNA **sequence** tokens are retained: NT includes its 4,096 six-mers plus A/T/C/G/N,
@@ -86,35 +86,39 @@ the experiment gives each window equal weight.
 Run from this directory, in the model's validated environment, with its local checkpoint.
 The script does not download checkpoints or train models.
 See [model downloads/environments](../../benchmark/README.md) and the existing
-[RandomWeight model implementation](../../pretrain_gLM/BERT/model.py).
+[Shared-RW model implementation](../../pretrain_gLM/BERT/model.py).
 
 ~~~bash
 python mask-token-prediction.py \
-  --model DNABERT2 --checkpoint models/DNABERT-2-117M \
+  --model DNABERT2 --checkpoint ../../benchmark/models/DNABERT-2-117M \
   --input data/paired_sequences.tsv --output DNABERT2.mean_predictions.tsv
 ~~~
 
 The same command works for Caduceus, HyenaDNA, DNABERT3mer, OmniNA,
 NT-2.5B-MS and GENERator by changing the model name and checkpoint directory.
 
+Use the [downloaded BERT-155M-Series directory](../pretrain_application_alignment/README.md#checkpoints-and-loss) for Shared-RW, Model M and Model H.
+
 ~~~bash
-python mask-token-prediction.py --model RandomWeight \
-  --checkpoint models/RandomWeights/model_init_666.pt \
-  --output RandomWeight.mean_predictions.tsv --batch-size 32
+series_dir=../pretrain_application_alignment/BERT-155M-Series
+
+python mask-token-prediction.py --model Shared-RW \
+  --checkpoint "$series_dir/Shared-RW/model_init_666.pt" \
+  --output Shared-RW.mean_predictions.tsv --batch-size 32
 
 # Model M (multispecies) and Model H (human-only), final checkpoints.
 python mask-token-prediction.py --model ModelM \
-  --checkpoint models/MS7-4K-8-K1/model_8_711981.pt \
+  --checkpoint "$series_dir/model_M/model_8_711981.pt" \
   --output ModelM.mean_predictions.tsv --batch-size 128
 
 python mask-token-prediction.py --model ModelH \
-  --checkpoint models/human_gLM_20ep_4gpu_mbatch_valid/model_18.pt \
+  --checkpoint "$series_dir/model_H/model_18.pt" \
   --output ModelH.mean_predictions.tsv --batch-size 128
 
 python mask-token-prediction.py --model DeepGENE \
-  --checkpoint models/DeepGene/model/pretrain_params_epoch_20 \
-  --code-path models/DeepGene/PanGeneGraphTrans \
-  --tokenizer-path models/DeepGene/PanGeneGraphTrans/tokenizer.json \
+  --checkpoint ../../benchmark/models/DeepGene-main/model/pretrain_params_epoch_20 \
+  --code-path ../../benchmark/models/DeepGene-main/PanGeneGraphTrans \
+  --tokenizer-path ../../benchmark/models/DeepGene-main/data/vocab/tokenizer.json \
   --output DeepGENE.mean_predictions.tsv
 
 python mask-token-prediction.py --model LucaOne \
@@ -123,7 +127,7 @@ python mask-token-prediction.py --model LucaOne \
 
 # Use the separate, validated Evo2 A100-compatible environment.
 python mask-token-prediction.py --model Evo2 \
-  --checkpoint models/evo2_7b.pt --output Evo2.mean_predictions.tsv
+  --checkpoint ../../benchmark/models/evo2_7b/evo2_7b.pt --output Evo2.mean_predictions.tsv
 ~~~
 Use --cohort primary or --cohort conservation_matched for a single cohort.
 Use --limit-pairs 1 for a small test; omit it for the final results.

@@ -27,16 +27,17 @@ torchrun --nnodes 1 --nproc_per_node 4 BaselineBERT.py \
 --model_save_path ./model/ms_gLM
 ```
 
-### RandomWeight model
-RandomWeight model uses random weights to initialize the model and save <b>without any training</b>.
+### Shared-RW model
+Shared-RW model uses random weights to initialize the model and save <b>without any training</b>.
 ```bash 
-python RandomWeight.py \
---model_save_path ./model/RandomWeight
+python Shared-RW.py \
+--model_save_path ./model/Shared-RW
 ```
-### Cehckpoints
-checkpoints are available through
-```
-wget -r -np -nH --cut-dirs=3 -R "index.html*"  \
+### Checkpoints
+From `pretrain_gLM/`, place downloaded checkpoints in the directory used by the benchmark:
+```bash
+series_parent=../pretrain_analysis/pretrain_application_alignment
+wget -r -np -nH --cut-dirs=2 -R "index.html*" -P "$series_parent" \
   "http://ftp.cbi.pku.edu.cn/pub/LingoDNABench/BERT-155M-Series/"
 ```
 
@@ -50,7 +51,7 @@ Password: lingodnabench_download
 We recommend using lftp for command-line downloading:
 ```
 lftp -u lingodnabench_download,lingodnabench_download ftp://ftp.gao-lab.org \
-  -e "mirror --continue --parallel=8 LingoDNABench/BERT-155M-Series ./BERT-155M-Series; quit"
+  -e "mirror --continue --parallel=8 LingoDNABench/BERT-155M-Series ../pretrain_analysis/pretrain_application_alignment/BERT-155M-Series; quit"
 ```
 The `--continue` option allows interrupted downloads to be resumed, while `--parallel=8` enables parallel downloading.
 

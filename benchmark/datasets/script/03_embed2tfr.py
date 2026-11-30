@@ -17,7 +17,8 @@ save_dir=sys.argv[8]
 
 X_file=os.path.join(input_dir,f"{task_name}_{elem}_{idx}-embedding-layer_{layer}.npy")
 Y_file=os.path.join(label_dir,f"{task_name}_{elem}_labels_{idx}.npy") 
-save_file=os.path.join(save_dir,f"{task_name}-{elem}-data-layer_{layer}-{idx}.tfrecords")
+record_prefix = "CA_DNase_ATAC" if task_name == "ACC" else task_name
+save_file=os.path.join(save_dir,f"{record_prefix}-{elem}-data-layer_{layer}-{idx}.tfrecords")
 
 
 def save_tfrecords(data, label, desfile):

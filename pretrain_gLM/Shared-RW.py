@@ -11,7 +11,7 @@ from BERT.utils import get_param_num, load_config
 
 parser = argparse.ArgumentParser(description='Generate random weight for BERT-like gLM model.')
 parser.add_argument('--config_file', type = str, default = "./config/Baseline_gLM.config.json")
-parser.add_argument('--model_save_path', type = str, default = "./model/RandomWeight", help = 'Path to save the model with random weight.')
+parser.add_argument('--model_save_path', type = str, default = "./model/Shared-RW", help = 'Path to save the model with random weight.')
 parser.add_argument('--random_seed', type = int, default = 666, help = 'Random seed, default is 666.')
 args = parser.parse_args()
 

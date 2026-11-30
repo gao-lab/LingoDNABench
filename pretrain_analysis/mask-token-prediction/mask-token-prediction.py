@@ -10,12 +10,12 @@ import sys
 from pathlib import Path
 
 
-LINGO_MLM_MODELS = {'RandomWeight', 'ModelM', 'ModelH'}
+LINGO_MLM_MODELS = {'Shared-RW', 'ModelM', 'ModelH'}
 
 
 # Objective, tokenization, number of native DNA output IDs (including native N).
 MODELS = {
-    'RandomWeight': ('MLM', '1mer', 5),
+    'Shared-RW': ('MLM', '1mer', 5),
     'ModelM': ('MLM', '1mer', 5),
     'ModelH': ('MLM', '1mer', 5),
     'HyenaDNA': ('CLM', '1mer', 5),
