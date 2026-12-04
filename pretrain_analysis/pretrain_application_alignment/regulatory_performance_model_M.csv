@@ -1,0 +1,208 @@
+tasks,metrics,pretrain_loss
+Histone modification,0.819874908,0.9789
+Histone modification,0.791820002,0.8162
+Histone modification,0.832280887,0.7923
+Histone modification,0.748386233,0.7832
+Histone modification,0.762716001,0.7798
+Histone modification,0.827913202,0.7797
+Histone modification,0.824208542,0.7767
+Histone modification,0.836937998,0.774
+Histone modification,0.757416573,0.7721
+DNA accessibility,0.917383985,0.9789
+DNA accessibility,0.920805349,0.8162
+DNA accessibility,0.885940617,0.7923
+DNA accessibility,0.846659389,0.7832
+DNA accessibility,0.908937171,0.7798
+DNA accessibility,0.93485677,0.7797
+DNA accessibility,0.943969764,0.7767
+DNA accessibility,0.893860998,0.774
+DNA accessibility,0.881046935,0.7721
+DNA methylation,0.91917083,0.9789
+DNA methylation,0.899610394,0.8162
+DNA methylation,0.864730742,0.7923
+DNA methylation,0.875412215,0.7832
+DNA methylation,0.87116822,0.7798
+DNA methylation,0.868426982,0.7797
+DNA methylation,0.878328273,0.7767
+DNA methylation,0.864209773,0.774
+DNA methylation,0.868059518,0.7721
+TFBS,0.915129317,0.9789
+TFBS,0.910091246,0.8162
+TFBS,0.911096284,0.7923
+TFBS,0.911325683,0.7832
+TFBS,0.906601932,0.7798
+TFBS,0.906601932,0.7797
+TFBS,0.928117036,0.7767
+TFBS,0.926764082,0.774
+TFBS,0.922638621,0.7721
+"Promoter (proximal, all)",0.972882893,0.9789
+"Promoter (proximal, all)",0.971595592,0.8162
+"Promoter (proximal, all)",0.968014598,0.7923
+"Promoter (proximal, all)",0.970747614,0.7832
+"Promoter (proximal, all)",0.971880758,0.7798
+"Promoter (proximal, all)",0.973468269,0.7797
+"Promoter (proximal, all)",0.971617632,0.7767
+"Promoter (proximal, all)",0.974906531,0.774
+"Promoter (proximal, all)",0.973699185,0.7721
+"Promoter (proximal, non-TATA)",0.991508995,0.9789
+"Promoter (proximal, non-TATA)",0.99255569,0.8162
+"Promoter (proximal, non-TATA)",0.992840524,0.7923
+"Promoter (proximal, non-TATA)",0.992819687,0.7832
+"Promoter (proximal, non-TATA)",0.993448897,0.7798
+"Promoter (proximal, non-TATA)",0.993682454,0.7797
+"Promoter (proximal, non-TATA)",0.99385367,0.7767
+"Promoter (proximal, non-TATA)",0.993955499,0.774
+"Promoter (proximal, non-TATA)",0.993537673,0.7721
+"Promoter (proximal, TATA)",0.866675189,0.9789
+"Promoter (proximal, TATA)",0.848758922,0.8162
+"Promoter (proximal, TATA)",0.862652605,0.7923
+"Promoter (proximal, TATA)",0.859414083,0.7832
+"Promoter (proximal, TATA)",0.852945563,0.7798
+"Promoter (proximal, TATA)",0.877343134,0.7797
+"Promoter (proximal, TATA)",0.877176947,0.7767
+"Promoter (proximal, TATA)",0.878402045,0.774
+"Promoter (proximal, TATA)",0.873554916,0.7721
+"Promoter (core, all)",0.902380313,0.9789
+"Promoter (core, all)",0.898920749,0.8162
+"Promoter (core, all)",0.902498261,0.7923
+"Promoter (core, all)",0.898756782,0.7832
+"Promoter (core, all)",0.899334272,0.7798
+"Promoter (core, all)",0.904643421,0.7797
+"Promoter (core, all)",0.897498726,0.7767
+"Promoter (core, all)",0.902547932,0.774
+"Promoter (core, all)",0.896754348,0.7721
+"Promoter (core, non-TATA)",0.912899245,0.9789
+"Promoter (core, non-TATA)",0.912884546,0.8162
+"Promoter (core, non-TATA)",0.916643782,0.7923
+"Promoter (core, non-TATA)",0.918202999,0.7832
+"Promoter (core, non-TATA)",0.915478526,0.7798
+"Promoter (core, non-TATA)",0.91740056,0.7797
+"Promoter (core, non-TATA)",0.91702793,0.7767
+"Promoter (core, non-TATA)",0.91678805,0.774
+"Promoter (core, non-TATA)",0.915947747,0.7721
+"Promoter (core, TATA)",0.919090657,0.9789
+"Promoter (core, TATA)",0.884203074,0.8162
+"Promoter (core, TATA)",0.832215551,0.7923
+"Promoter (core, TATA)",0.846705204,0.7832
+"Promoter (core, TATA)",0.834812,0.7798
+"Promoter (core, TATA)",0.85855689,0.7797
+"Promoter (core, TATA)",0.837825754,0.7767
+"Promoter (core, TATA)",0.855287643,0.774
+"Promoter (core, TATA)",0.845000852,0.7721
+Enhancer (human),0.579445989,0.9789
+Enhancer (human),0.59905031,0.8162
+Enhancer (human),0.600992926,0.7923
+Enhancer (human),0.610820804,0.7832
+Enhancer (human),0.605735041,0.7798
+Enhancer (human),0.605521845,0.7797
+Enhancer (human),0.621583836,0.7767
+Enhancer (human),0.620827587,0.774
+Enhancer (human),0.603470768,0.7721
+Enhancer (mouse),0.632703002,0.9789
+Enhancer (mouse),0.631878625,0.8162
+Enhancer (mouse),0.651638519,0.7923
+Enhancer (mouse),0.651215882,0.7832
+Enhancer (mouse),0.629096725,0.7798
+Enhancer (mouse),0.645918628,0.7797
+Enhancer (mouse),0.66213579,0.7767
+Enhancer (mouse),0.638329922,0.774
+Enhancer (mouse),0.649396963,0.7721
+Silencer,0.747135,0.9789
+Silencer,0.7559875,0.8162
+Silencer,0.75420625,0.7923
+Silencer,0.7640625,0.7832
+Silencer,0.75080625,0.7798
+Silencer,0.76267125,0.7797
+Silencer,0.73802375,0.7767
+Silencer,0.737469375,0.774
+Silencer,0.7469325,0.7721
+CRE activity,0.655707612,0.9789
+CRE activity,0.63866777,0.8162
+CRE activity,0.629199883,0.7923
+CRE activity,0.62651314,0.7832
+CRE activity,0.625445044,0.7798
+CRE activity,0.630235857,0.7797
+CRE activity,0.627037087,0.7767
+CRE activity,0.627353739,0.774
+CRE activity,0.631809364,0.7721
+Promoter-promoter interaction,0.9153595167,0.9789
+Promoter-promoter interaction,0.87389183,0.8162
+Promoter-promoter interaction,0.9172669806,0.7923
+Promoter-promoter interaction,0.9202220692,0.7832
+Promoter-promoter interaction,0.926467138,0.7798
+Promoter-promoter interaction,0.9196743225,0.7797
+Promoter-promoter interaction,0.9209820464,0.7767
+Promoter-promoter interaction,0.9270728758,0.774
+Promoter-promoter interaction,0.9248610294,0.7721
+Enhancer-promoter interaction,0.8774124095,0.9789
+Enhancer-promoter interaction,0.8143295744,0.8162
+Enhancer-promoter interaction,0.8423153506,0.7923
+Enhancer-promoter interaction,0.8884808415,0.7832
+Enhancer-promoter interaction,0.846482092,0.7798
+Enhancer-promoter interaction,0.8820892646,0.7797
+Enhancer-promoter interaction,0.860623633,0.7767
+Enhancer-promoter interaction,0.8524162752,0.774
+Enhancer-promoter interaction,0.884883489,0.7721
+Splice site,0.934017658,0.9789
+Splice site,0.915402396,0.8162
+Splice site,0.916427397,0.7923
+Splice site,0.921719083,0.7832
+Splice site,0.920314746,0.7798
+Splice site,0.928346579,0.7797
+Splice site,0.932628668,0.7767
+Splice site,0.936653919,0.774
+Splice site,0.941089586,0.7721
+Exon PSI,0.2569454,0.9789
+Exon PSI,0.24831342,0.8162
+Exon PSI,0.250570852,0.7923
+Exon PSI,0.251278585,0.7832
+Exon PSI,0.251449497,0.7798
+Exon PSI,0.253520813,0.7797
+Exon PSI,0.262904664,0.7767
+Exon PSI,0.268450824,0.774
+Exon PSI,0.26679171,0.7721
+Intron retention,0.800021322,0.9789
+Intron retention,0.806275468,0.8162
+Intron retention,0.814065781,0.7923
+Intron retention,0.817057946,0.7832
+Intron retention,0.816954756,0.7798
+Intron retention,0.819120273,0.7797
+Intron retention,0.822052529,0.7767
+Intron retention,0.823512358,0.774
+Intron retention,0.823332909,0.7721
+PAS (all),0.920206959,0.9789
+PAS (all),0.92525543,0.8162
+PAS (all),0.925380451,0.7923
+PAS (all),0.930700856,0.7832
+PAS (all),0.929746564,0.7798
+PAS (all),0.933795637,0.7797
+PAS (all),0.933486723,0.7767
+PAS (all),0.932709033,0.774
+PAS (all),0.934517237,0.7721
+PAS (AATAAA),0.928299996,0.9789
+PAS (AATAAA),0.928347744,0.8162
+PAS (AATAAA),0.931897989,0.7923
+PAS (AATAAA),0.93508502,0.7832
+PAS (AATAAA),0.934625406,0.7798
+PAS (AATAAA),0.935642849,0.7797
+PAS (AATAAA),0.935672761,0.7767
+PAS (AATAAA),0.936732904,0.774
+PAS (AATAAA),0.93732077,0.7721
+TIS,0.977888428,0.9789
+TIS,0.977104856,0.8162
+TIS,0.977021609,0.7923
+TIS,0.979982655,0.7832
+TIS,0.980565837,0.7798
+TIS,0.982280945,0.7797
+TIS,0.983384844,0.7767
+TIS,0.98222773,0.774
+TIS,0.983054464,0.7721
+Bulk RNA-seq,0.7367497569,0.9789
+Bulk RNA-seq,0.7390917984,0.8162
+Bulk RNA-seq,0.740444012,0.7923
+Bulk RNA-seq,0.7505185009,0.7832
+Bulk RNA-seq,0.7584893918,0.7798
+Bulk RNA-seq,0.7568089816,0.7797
+Bulk RNA-seq,0.7489572561,0.7767
+Bulk RNA-seq,0.7555465577,0.774
+Bulk RNA-seq,0.7540756356,0.7721

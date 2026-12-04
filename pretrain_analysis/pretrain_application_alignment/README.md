@@ -111,17 +111,12 @@ reference and alternative representations and reports AUROC in
 `<data_dir>/metrics-<family>-<index>--1.txt`.
 Change `index` to evaluate another checkpoint and pair its AUROC with its loss.
 
-## Relate loss to performance
+## PDAS analysis
 
-For supervised tasks, results are written to
-`<data_dir>/<family>-<index>/checkpoint/metrics--1.txt`.
-Pair each checkpoint's pretraining loss with its downstream test metric:
-AUROC for classification and Spearman R for regression. Summarize the five
-adapter seeds as mean and standard deviation. For zero-shot variant effect
-prediction, use the AUROC directly; no adapter training is involved.
+See [`PDAS.ipynb`](notebook) for the complete PDAS calculation, statistical analysis, and reproduction of Fig. 3b–c.
 
-Compare loss and performance across checkpoints within each family and task.
-Plot pretraining loss against mean downstream performance, or report their
-Spearman correlation. A negative correlation means lower pretraining loss is
-associated with higher downstream performance; a weak or positive correlation
-indicates that the loss reduction does not consistently track downstream gains.
+PDAS is defined as the slope of a linear regression of downstream performance against pretraining loss across successive checkpoints.
+
+- **Negative PDAS:** Favorable pretraining–downstream alignment.
+- **Near-zero PDAS:** Weak alignment.
+- **Positive PDAS:** Unfavorable pretraining–downstream alignment.
