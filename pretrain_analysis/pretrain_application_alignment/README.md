@@ -113,7 +113,7 @@ Change `index` to evaluate another checkpoint and pair its AUROC with its loss.
 
 ## PDAS analysis
 
-See [`PDAS.ipynb`](notebook) for the complete PDAS calculation, statistical analysis, and reproduction of Fig. 3b–c.
+See [`notebook`](PDAS.ipynb) for the complete PDAS calculation, statistical analysis, and reproduction of Fig. 3b–c.
 
 PDAS is defined as the slope of a linear regression of downstream performance against pretraining loss across successive checkpoints.
 
